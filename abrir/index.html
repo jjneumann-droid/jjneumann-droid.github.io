@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Abrir en Margen</title>
+<style>
+  :root { color-scheme: light dark; --fondo: #FFE27A; --papel: #FCF9F0; --tinta: #1F1B10; --suave: #5F573F; --boton: #FFD84A; }
+  @media (prefers-color-scheme: dark) { :root { --fondo: #12100B; --papel: #302C23; --tinta: #F3EEDF; --suave: #B9B099; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--fondo); color: var(--tinta); font: 17px/1.5 -apple-system, system-ui, sans-serif; }
+  main { width: 100%; max-width: 420px; padding: 32px 28px; border-radius: 34px; background: var(--papel); text-align: center; }
+  h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.2; letter-spacing: -.5px; }
+  p { margin: 0; color: var(--suave); }
+  a { display: block; margin-top: 24px; padding: 14px 20px; border-radius: 28px; background: var(--boton); color: #1F1B10; font-weight: 600; text-decoration: none; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="titulo">Abrir en Margen</h1>
+  <p id="texto">Si no se abre sola, tocá el botón. Funciona en el iPad que tiene la app instalada.</p>
+  <a id="boton" href="#">Ir a la frase</a>
+</main>
+<script>
+  // El código va después del # a propósito: esa parte de la dirección nunca llega al servidor.
+  (function (raiz) {
+    var UUID = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/i;
+
+    function direccionDeApp(hash) {
+      var datos = new URLSearchParams(String(hash || '').replace(/^#/, ''));
+      var d = datos.get('d') || '', m = datos.get('m') || '', p = datos.get('p') || '';
+      if (!UUID.test(d) || !UUID.test(m) || !/^[1-9]\d{0,4}$/.test(p)) return null;
+      return 'margen://abrir?d=' + d + '&m=' + m + '&p=' + p;
+    }
+    raiz.direccionDeApp = direccionDeApp;
+
+    function mostrar() {
+      var destino = direccionDeApp(raiz.location.hash);
+      var boton = document.getElementById('boton');
+      if (!destino) {
+        document.getElementById('titulo').textContent = 'Este link está incompleto';
+        document.getElementById('texto').textContent = 'Volvé a copiarlo desde la frase marcada en Margen.';
+        boton.hidden = true;
+        return;
+      }
+      boton.href = destino;
+      raiz.location.href = destino;
+    }
+    mostrar();
+  })(window);
+</script>
+</body>
+</html>
